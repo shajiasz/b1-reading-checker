@@ -13,7 +13,9 @@ and check whether it matches your level.
 - Average sentence length（平均句长）
 - Flesch Reading Ease score and a rough CEFR level estimate
   （易读性分数和大致的 CEFR 等级估算）
-- Long words worth checking in a dictionary（值得查词典的长单词）
+- Long words worth checking in a dictionary, with proper nouns such
+  as Greenland filtered out（值得查词典的长单词，已过滤 Greenland
+  这类专有名词）
 - The most frequent content words, useful for pre-learning vocabulary
   （出现频率最高的内容词，适合提前预习）
 
@@ -66,6 +68,14 @@ README. Run the tests before submitting:
 ```bash
 python3 -m unittest discover -s tests
 ```
+
+## Changelog / 更新记录
+
+- v0.1.1 — Filter proper nouns (e.g. Greenland) out of the long-word
+  and frequent-word lists. Found by testing on a real B1 reading text
+  about maps.（过滤长词和高频词列表中的专有名词；问题来自一篇
+  关于地图的 B1 阅读实测。）
+- v0.1.0 — First release.（首个版本。）
 
 ## License
 

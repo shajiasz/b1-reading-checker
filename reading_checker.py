@@ -38,6 +38,31 @@ def count_syllables(word: str) -> int:
     return max(count, 1)
 
 
+def proper_nouns(text: str) -> set[str]:
+    """Detect likely proper nouns (e.g. Greenland, Shakespeare).
+
+    A word counts as a proper noun when it appears capitalised in the
+    middle of a sentence and never appears in lowercase. Capitalised
+    words at the start of a sentence are ignored, because every word
+    is capitalised there.
+    """
+    capitalised: set[str] = set()
+    lowercase: set[str] = set()
+    for match in WORD_RE.finditer(text):
+        word = match.group()
+        if word.islower():
+            lowercase.add(word.lower())
+            continue
+        if not word[0].isupper():
+            continue
+        # Is this the first word of a sentence? Look back past spaces
+        # and quotes: start of text or . ! ? means sentence-initial.
+        before = text[: match.start()].rstrip(" \t\r\n\"'“”‘’()")
+        if before and before[-1] not in ".!?":
+            capitalised.add(word.lower())
+    return capitalised - lowercase
+
+
 def analyze(text: str) -> dict:
     words = [w.lower() for w in WORD_RE.findall(text)]
     sentences = [s.strip() for s in SENTENCE_RE.findall(text) if s.strip()]
@@ -52,11 +77,12 @@ def analyze(text: str) -> dict:
     # Flesch Reading Ease: higher is easier (90+ very easy, below 30 very hard).
     flesch = 206.835 - 1.015 * avg_sentence_length - 84.6 * avg_syllables
 
-    long_words = sorted({w for w in words if len(w) >= 9})
+    names = proper_nouns(text)
+    long_words = sorted({w for w in words if len(w) >= 9 and w not in names})
     frequent = [
         {"word": word, "count": count}
         for word, count in Counter(words).most_common()
-        if word not in STOPWORDS
+        if word not in STOPWORDS and word not in names
     ][:10]
 
     if flesch >= 70:
